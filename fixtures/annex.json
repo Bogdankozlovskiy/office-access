@@ -1,0 +1,19 @@
+{
+  "id": "annex",
+  "name": "The Annex",
+  "rooms": [
+    {"id": "lobby", "name": "Lobby"},
+    {"id": "studio", "name": "Studio"},
+    {"id": "server-room", "name": "Server room"},
+    {"id": "meeting-room", "name": "Meeting room"}
+  ],
+  "doors": [
+    {"id": "street-lobby", "from": "street", "to": "Lobby", "rule": {"type": "open"}},
+    {"id": "lobby-studio", "from": "lobby", "to": "studio", "rule": {"type": "open"}},
+    {"id": "studio-server", "from": "studio", "to": "server-room", "rule": {"type": "open"}},
+    {"id": "lobby-meeting", "from": "lobby", "to": "meeting-room", "rule": {"type": "badge", "groups": ["staff"]}}
+  ],
+  "badges": [
+    {"id": "HID-9001", "holder": "Ama Mensah", "issuer": "hid", "groups": ["staff"]}
+  ]
+}

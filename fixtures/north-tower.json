@@ -1,0 +1,36 @@
+{
+  "id": "north-tower",
+  "name": "North Tower",
+  "rooms": [
+    {"id": "courtyard", "name": "Courtyard"},
+    {"id": "bike-store", "name": "Bike store"},
+    {"id": "lobby", "name": "Lobby"},
+    {"id": "cafe", "name": "Cafe"},
+    {"id": "office", "name": "Open office"},
+    {"id": "server-room", "name": "Server room"},
+    {"id": "kitchen", "name": "Kitchen"},
+    {"id": "vault", "name": "Records vault"},
+    {"id": "plant-room", "name": "Plant room"},
+    {"id": "meeting-room", "name": "Meeting room"}
+  ],
+  "doors": [
+    {"id": "street-courtyard", "from": "street", "to": "courtyard", "rule": {"type": "open"}},
+    {"id": "courtyard-bikes", "from": "courtyard", "to": "bike-store", "rule": {"type": "open"}},
+    {"id": "courtyard-lobby", "from": "courtyard", "to": "lobby", "rule": {"type": "badge", "groups": ["staff", "visitor", "cleaning", "contractor"]}},
+    {"id": "lobby-exit", "from": "lobby", "to": "street", "two_way": false, "rule": {"type": "open"}},
+    {"id": "lobby-cafe", "from": "lobby", "to": "cafe", "rule": {"type": "open"}},
+    {"id": "lobby-office", "from": "lobby", "to": "office", "rule": {"type": "badge", "groups": ["staff", "contractor"]}},
+    {"id": "office-server", "from": "office", "to": "server-room", "rule": {"type": "badge", "groups": ["it"]}},
+    {"id": "lobby-kitchen", "from": "lobby", "to": "kitchen", "rule": {"type": "badge", "groups": ["staff"]}},
+    {"id": "kitchen-vault", "from": "kitchen", "to": "vault", "rule": {"type": "open"}},
+    {"id": "lobby-plant", "from": "lobby", "to": "plant-room", "rule": {"type": "badge", "groups": ["cleaning", "facilities"], "hours": "22:00-06:00"}},
+    {"id": "lobby-meeting", "from": "lobby", "to": "meeting-room", "rule": {"type": "badge", "groups": ["staff", "visitor"], "hours": "08:00-18:00"}}
+  ],
+  "badges": [
+    {"id": "HID-1001", "holder": "Priya Natarajan", "issuer": "hid", "groups": ["staff"]},
+    {"id": "HID-2002", "holder": "Dana Whitfield", "issuer": "hid", "groups": ["visitor"], "valid_until": "2026-01-31T00:00:00"},
+    {"id": "HID-3003", "holder": "Marcus Lee", "issuer": "hid", "groups": ["cleaning"]},
+    {"id": "ACME-7f3a", "holder": "Rhea Okafor", "issuer": "acme", "groups": ["contractor"]},
+    {"id": "ACME-7F3A", "holder": "Jonas Berg", "issuer": "acme", "groups": ["staff", "it"]}
+  ]
+}
