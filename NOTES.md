@@ -4,7 +4,7 @@ Keep this short. Bullet points are fine.
 
 ## What I found and fixed
 
-One commit per fix, each with a test that failed before the change.
+One commit per topic; every fix comes with a test that failed before the change.
 
 - **Open doors refused visitors without a badge** (`rules.allows`): the `badge is None` check ran
   before the `open` check, so the public report was empty for every building. Swapped the order.
@@ -24,7 +24,9 @@ One commit per fix, each with a test that failed before the change.
 - **A badge from another building got less access than no badge** (`cli`): The Annex printed only
   "badge not issued here" for `HID-1001`, though anyone can walk into its server room.
   Under-reporting is the dangerous direction for this tool. It now shows public rooms with
-  "public access only". A badge unknown to every building is still an error (exit 1).
+  "public access only". A badge unknown to every building is still an error (exit 1). The
+  existing `test_badge_report` looked for "server-room" in the whole output; it meant North
+  Tower, and now checks only that section.
 - **Open doors silently ignored `hours` and `groups`** (`loader`): `{"type": "open", "hours":
   ...}` stayed open all night, against the author's intent. Now a `LoadError`. Tests pin that
   open doors and the public report do not depend on time.
@@ -41,10 +43,11 @@ One commit per fix, each with a test that failed before the change.
   Every field is now type-checked on load: a `LoadError` naming the place and the field.
 - **Load errors did not name the file** (`loader`): with several buildings, "door 'd' leads to
   unknown room" did not say which file. Errors, invalid JSON included, now start with it.
-- **Tooling** (separate commits): ruff, flake8, mypy `--strict` and bandit; all
-  pass locally. A GitHub Actions workflow is configured for them plus pytest and the README
-  commands on Linux, macOS and Windows, Python 3.12 and 3.13, with gitleaks for secrets.
-  Windows is there because README asks about it. `ruff format` is one mechanical commit.
+- **Tooling** (separate commits): ruff, flake8, mypy `--strict` and bandit pass locally and in
+  CI. GitHub Actions also runs gitleaks, and pytest plus the README commands on Linux, macOS and
+  Windows with Python 3.12 and 3.13; all green. README asks about Windows: the tests and README
+  commands pass there in CI; I have not tried it on a Windows machine myself. Tests also pass
+  locally on macOS with Python 3.14. `ruff format` is one mechanical commit.
 
 ## What I found and chose not to fix, and why
 
