@@ -90,6 +90,11 @@ def test_cleaner_by_day_does_not():
     assert "plant-room" not in reachable(north_tower(), badge("HID-3003"), WORK)
 
 
+def test_cleaner_at_night_reaches_plant_room():
+    night = datetime(2026, 3, 2, 23, 30)
+    assert "plant-room" in reachable(north_tower(), badge("HID-3003"), night)
+
+
 def test_it_badge_reaches_server_room():
     assert "server-room" in reachable(north_tower(), badge("ACME-7F3A"), WORK)
 
