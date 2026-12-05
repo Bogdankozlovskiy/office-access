@@ -35,7 +35,28 @@ def test_vault_is_public_via_open_kitchen_door():
 
 
 def test_public_reaches_rooms_behind_open_doors():
-    assert {"courtyard", "bike-store"} <= set(public_rooms(north_tower(), WORK))
+    assert set(public_rooms(north_tower(), WORK)) == {"courtyard", "bike-store"}
+
+
+def test_one_way_door_cannot_be_entered_backwards():
+    b = building_from_dict({
+        "id": "ow", "name": "OW", "rooms": [room("hall")],
+        "doors": [door("hall", "street", id="exit", two_way=False)], "badges": [],
+    })
+    assert public_rooms(b, WORK) == {}
+
+
+def test_one_way_door_works_forwards():
+    b = building_from_dict({
+        "id": "ow-fwd", "name": "OW", "rooms": [room("hall")],
+        "doors": [door("street", "hall", id="turnstile", two_way=False)], "badges": [],
+    })
+    assert public_rooms(b, WORK) == {"hall": ["turnstile"]}
+
+
+def test_staff_enter_lobby_through_courtyard_not_fire_exit():
+    paths = reachable(north_tower(), badge("HID-1001"), WORK)
+    assert paths["lobby"] == ["street-courtyard", "courtyard-lobby"]
 
 
 def test_results_are_not_shared_between_buildings():

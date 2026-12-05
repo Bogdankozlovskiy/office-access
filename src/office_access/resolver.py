@@ -23,6 +23,8 @@ def _walk(building: Building, badge: Badge | None, at: datetime) -> Paths:
     while queue:
         node = queue.popleft()
         for door in adjacency.get(node, []):
+            if not door.two_way and door.src != node:
+                continue  # one-way doors only open from their "from" side
             other = _far_side(door, node)
             if other in paths or not allows(door.rule, badge, at):
                 continue
