@@ -1,6 +1,7 @@
 import json
 from datetime import datetime, time
 from pathlib import Path
+from typing import Any
 
 from office_access.model import STREET, Badge, Building, Door, Hours, Room, Rule
 
@@ -26,7 +27,7 @@ def load_building(path: Path) -> Building:
         return building_from_dict(json.load(handle))
 
 
-def building_from_dict(data: dict) -> Building:
+def building_from_dict(data: dict[str, Any]) -> Building:
     rooms: dict[str, Room] = {}
     for raw in data["rooms"]:
         room_id = _room_id(raw["id"])
@@ -57,7 +58,7 @@ def _room_id(raw: str) -> str:
     return raw.casefold()
 
 
-def _door(raw: dict) -> Door:
+def _door(raw: dict[str, Any]) -> Door:
     return Door(
         raw["id"],
         _room_id(raw["from"]),
@@ -67,7 +68,7 @@ def _door(raw: dict) -> Door:
     )
 
 
-def _rule(raw: dict, door_id: str) -> Rule:
+def _rule(raw: dict[str, Any], door_id: str) -> Rule:
     kind = raw["type"]
     if kind not in RULE_KINDS:
         raise LoadError(f"door {door_id!r} has unknown rule type {kind!r}")
@@ -85,6 +86,6 @@ def _hours(raw: str, door_id: str) -> Hours:
     return hours
 
 
-def _badge(raw: dict) -> Badge:
+def _badge(raw: dict[str, Any]) -> Badge:
     valid_until = datetime.fromisoformat(raw["valid_until"]) if "valid_until" in raw else None
     return Badge(raw["id"], raw["holder"], raw["issuer"], frozenset(raw["groups"]), valid_until)

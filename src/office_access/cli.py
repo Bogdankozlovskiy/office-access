@@ -69,7 +69,7 @@ def _parse_at(text: str) -> datetime:
     try:
         at = datetime.fromisoformat(text)
     except ValueError:
-        raise argparse.ArgumentTypeError(f"not an ISO 8601 datetime: {text!r}")
+        raise argparse.ArgumentTypeError(f"not an ISO 8601 datetime: {text!r}") from None
     if at.tzinfo is not None:
         raise argparse.ArgumentTypeError(
             f"give the building's local time without an offset: {text!r}"
