@@ -34,6 +34,10 @@ def test_vault_is_public_via_open_kitchen_door():
     assert "vault" in public_rooms(north_tower(), WORK)
 
 
+def test_public_reaches_rooms_behind_open_doors():
+    assert {"courtyard", "bike-store"} <= set(public_rooms(north_tower(), WORK))
+
+
 def test_staff_reach():
     assert set(reachable(north_tower(), badge("HID-1001"), WORK)) == {
         "courtyard", "bike-store", "lobby", "cafe", "office", "kitchen", "vault", "meeting-room",

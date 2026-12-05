@@ -14,6 +14,15 @@ def test_badge_door_rejects_no_badge():
     assert allows(Rule("badge", frozenset({"staff"})), None, WORK) is False
 
 
+def test_open_door_admits_no_badge():
+    assert allows(Rule("open"), None, WORK) is True
+
+
+def test_open_door_admits_expired_badge():
+    """valid_until only stops a badge from opening badge doors."""
+    assert allows(Rule("open"), EXPIRED, WORK) is True
+
+
 def test_badge_door_matches_any_group():
     assert allows(Rule("badge", frozenset({"staff", "it"})), STAFF, WORK) is True
 

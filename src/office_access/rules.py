@@ -8,10 +8,10 @@ def within_hours(hours: Hours, at: time) -> bool:
 
 
 def allows(rule: Rule, badge: Badge | None, at: datetime) -> bool:
-    if badge is None:
-        return False
     if rule.kind == "open":
         return True
+    if badge is None:
+        return False
     if badge.valid_until is not None and at >= badge.valid_until:
         return False
     if not badge.groups & rule.groups:
