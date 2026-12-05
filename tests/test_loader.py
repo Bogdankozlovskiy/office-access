@@ -23,10 +23,12 @@ def test_badge_ids_are_case_sensitive():
 
 
 def test_room_ids_are_case_insensitive():
-    b = building_from_dict(minimal(
-        rooms=[room("Lobby"), room("studio")],
-        doors=[door("Street", "LOBBY"), door("lobby", "Studio")],
-    ))
+    b = building_from_dict(
+        minimal(
+            rooms=[room("Lobby"), room("studio")],
+            doors=[door("Street", "LOBBY"), door("lobby", "Studio")],
+        )
+    )
     assert set(b.rooms) == {"lobby", "studio"}
     assert {(d.src, d.dst) for d in b.doors} == {("street", "lobby"), ("lobby", "studio")}
 

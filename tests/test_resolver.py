@@ -39,18 +39,28 @@ def test_public_reaches_rooms_behind_open_doors():
 
 
 def test_one_way_door_cannot_be_entered_backwards():
-    b = building_from_dict({
-        "id": "ow", "name": "OW", "rooms": [room("hall")],
-        "doors": [door("hall", "street", id="exit", two_way=False)], "badges": [],
-    })
+    b = building_from_dict(
+        {
+            "id": "ow",
+            "name": "OW",
+            "rooms": [room("hall")],
+            "doors": [door("hall", "street", id="exit", two_way=False)],
+            "badges": [],
+        }
+    )
     assert public_rooms(b, WORK) == {}
 
 
 def test_one_way_door_works_forwards():
-    b = building_from_dict({
-        "id": "ow-fwd", "name": "OW", "rooms": [room("hall")],
-        "doors": [door("street", "hall", id="turnstile", two_way=False)], "badges": [],
-    })
+    b = building_from_dict(
+        {
+            "id": "ow-fwd",
+            "name": "OW",
+            "rooms": [room("hall")],
+            "doors": [door("street", "hall", id="turnstile", two_way=False)],
+            "badges": [],
+        }
+    )
     assert public_rooms(b, WORK) == {"hall": ["turnstile"]}
 
 
@@ -61,10 +71,15 @@ def test_staff_enter_lobby_through_courtyard_not_fire_exit():
 
 def test_results_are_not_shared_between_buildings():
     def one_room(building_id: str, room_id: str) -> Building:
-        return building_from_dict({
-            "id": building_id, "name": building_id,
-            "rooms": [room(room_id)], "doors": [door("street", room_id)], "badges": [],
-        })
+        return building_from_dict(
+            {
+                "id": building_id,
+                "name": building_id,
+                "rooms": [room(room_id)],
+                "doors": [door("street", room_id)],
+                "badges": [],
+            }
+        )
 
     assert set(public_rooms(one_room("first", "hall"), WORK)) == {"hall"}
     assert set(public_rooms(one_room("second", "atrium"), WORK)) == {"atrium"}
@@ -78,7 +93,14 @@ def test_callers_cannot_corrupt_later_results():
 
 def test_staff_reach():
     assert set(reachable(north_tower(), badge("HID-1001"), WORK)) == {
-        "courtyard", "bike-store", "lobby", "cafe", "office", "kitchen", "vault", "meeting-room",
+        "courtyard",
+        "bike-store",
+        "lobby",
+        "cafe",
+        "office",
+        "kitchen",
+        "vault",
+        "meeting-room",
     }
 
 
@@ -100,18 +122,20 @@ def test_it_badge_reaches_server_room():
 
 
 def test_cycle_terminates_with_shortest_paths():
-    b = building_from_dict({
-        "id": "c",
-        "name": "C",
-        "rooms": [room("a"), room("b"), room("x")],
-        "doors": [
-            door("street", "a", id="s-a"),
-            door("a", "b", id="a-b"),
-            door("b", "a", id="b-a"),
-            door("a", "x", id="a-x"),
-            door("b", "x", id="b-x"),
-        ],
-        "badges": [],
-    })
+    b = building_from_dict(
+        {
+            "id": "c",
+            "name": "C",
+            "rooms": [room("a"), room("b"), room("x")],
+            "doors": [
+                door("street", "a", id="s-a"),
+                door("a", "b", id="a-b"),
+                door("b", "a", id="b-a"),
+                door("a", "x", id="a-x"),
+                door("b", "x", id="b-x"),
+            ],
+            "badges": [],
+        }
+    )
     visitor = Badge("TEMP-1", "Temp", "hid", frozenset())
     assert reachable(b, visitor, WORK) == {"a": ["s-a"], "b": ["s-a", "a-b"], "x": ["s-a", "a-x"]}

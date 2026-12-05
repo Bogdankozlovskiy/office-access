@@ -20,3 +20,22 @@ packages = ["src/office_access"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+# pycodestyle, pyflakes, isort, bugbear, pyupgrade, simplify, comprehensions
+select = ["E", "W", "F", "I", "B", "UP", "SIM", "C4"]
+# SIM103 would collapse the last check in rules.allows() into the return
+# statement; the uniform "if ...: return False" chain reads better there.
+ignore = ["SIM103"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["office_access", "helpers"]
+
+[tool.mypy]
+python_version = "3.12"
+files = ["src"]
+strict = true

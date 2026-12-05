@@ -26,7 +26,10 @@ def main(argv: list[str] | None = None) -> int:
         parser.error(f"no building files (*.json) in {args.directory}")
 
     if args.badge is not None and not any(args.badge in b.badges for b in buildings):
-        print(f"badge {args.badge!r} is not issued by any building in {args.directory}", file=sys.stderr)
+        print(
+            f"badge {args.badge!r} is not issued by any building in {args.directory}",
+            file=sys.stderr,
+        )
         return 1
 
     sections = []
@@ -50,7 +53,9 @@ def render_report(building: Building, paths: Paths, badge: Badge | None, at: dat
     return "\n".join(lines) + "\n"
 
 
-def _header(building: Building, badge: Badge | None, at: datetime, badge_id: str | None = None) -> str:
+def _header(
+    building: Building, badge: Badge | None, at: datetime, badge_id: str | None = None
+) -> str:
     if badge is not None:
         who = f"badge {badge.id} ({badge.holder})"
     elif badge_id is not None:
@@ -66,7 +71,9 @@ def _parse_at(text: str) -> datetime:
     except ValueError:
         raise argparse.ArgumentTypeError(f"not an ISO 8601 datetime: {text!r}")
     if at.tzinfo is not None:
-        raise argparse.ArgumentTypeError(f"give the building's local time without an offset: {text!r}")
+        raise argparse.ArgumentTypeError(
+            f"give the building's local time without an offset: {text!r}"
+        )
     return at
 
 
