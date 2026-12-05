@@ -2,7 +2,7 @@ import json
 from datetime import datetime, time
 from pathlib import Path
 
-from office_access.model import Badge, Building, Door, Hours, Room, Rule
+from office_access.model import STREET, Badge, Building, Door, Hours, Room, Rule
 
 RULE_KINDS = {"open", "badge"}
 
@@ -12,8 +12,13 @@ class LoadError(ValueError):
 
 
 def load_buildings(directory: Path) -> list[Building]:
-    buildings = [load_building(path) for path in directory.glob("*.json")]
-    return sorted(buildings, key=lambda b: b.id)
+    buildings: dict[str, Building] = {}
+    for path in sorted(directory.glob("*.json")):
+        building = load_building(path)
+        if building.id in buildings:
+            raise LoadError(f"duplicate building id {building.id!r} in {path.name}")
+        buildings[building.id] = building
+    return sorted(buildings.values(), key=lambda b: b.id)
 
 
 def load_building(path: Path) -> Building:
@@ -25,9 +30,15 @@ def building_from_dict(data: dict) -> Building:
     rooms: dict[str, Room] = {}
     for raw in data["rooms"]:
         room_id = _room_id(raw["id"])
+        if room_id in rooms:
+            raise LoadError(f"duplicate room id {raw['id']!r} (room ids are case-insensitive)")
         rooms[room_id] = Room(room_id, raw["name"])
 
     doors = [_door(raw) for raw in data["doors"]]
+    for door in doors:
+        for end in (door.src, door.dst):
+            if end != STREET and end not in rooms:
+                raise LoadError(f"door {door.id!r} leads to unknown room {end!r}")
 
     badges: dict[str, Badge] = {}
     for raw in data["badges"]:

@@ -1,3 +1,4 @@
+import json
 from datetime import datetime, time
 
 import pytest
@@ -35,6 +36,26 @@ def test_annex_lobby_connects_despite_case_mismatch():
     assert set(public_rooms(b, datetime(2026, 3, 2, 10))) == {"lobby", "studio", "server-room"}
 
 
+def test_door_to_unknown_room_rejected():
+    with pytest.raises(LoadError, match="lobyb"):
+        building_from_dict(minimal(doors=[door("street", "lobyb")]))
+
+
+def test_door_from_unknown_room_rejected():
+    with pytest.raises(LoadError, match="cellar"):
+        building_from_dict(minimal(doors=[door("street", "lobby"), door("cellar", "lobby")]))
+
+
+def test_duplicate_room_id_rejected():
+    with pytest.raises(LoadError, match="lobby"):
+        building_from_dict(minimal(rooms=[room("lobby"), room("lobby")]))
+
+
+def test_room_ids_differing_only_in_case_are_duplicates():
+    with pytest.raises(LoadError, match="duplicate room id 'Lobby'"):
+        building_from_dict(minimal(rooms=[room("lobby"), room("Lobby")]))
+
+
 def test_two_way_defaults_true():
     assert building_from_dict(minimal()).doors[0].two_way is True
 
@@ -49,6 +70,13 @@ def test_empty_hours_rejected():
     rule = {"type": "badge", "groups": ["staff"], "hours": "09:00-09:00"}
     with pytest.raises(LoadError, match="lobby-x"):
         building_from_dict(minimal(doors=[door("street", "lobby", id="lobby-x", rule=rule)]))
+
+
+def test_duplicate_building_ids_rejected(tmp_path):
+    for name in ("one.json", "two.json"):
+        (tmp_path / name).write_text(json.dumps(minimal(id="same")), encoding="utf-8")
+    with pytest.raises(LoadError, match="same"):
+        load_buildings(tmp_path)
 
 
 def test_load_buildings_sorted_by_id():
