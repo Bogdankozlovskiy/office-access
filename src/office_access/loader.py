@@ -24,7 +24,8 @@ def load_building(path: Path) -> Building:
 def building_from_dict(data: dict) -> Building:
     rooms: dict[str, Room] = {}
     for raw in data["rooms"]:
-        rooms[raw["id"]] = Room(raw["id"], raw["name"])
+        room_id = _room_id(raw["id"])
+        rooms[room_id] = Room(room_id, raw["name"])
 
     doors = [_door(raw) for raw in data["doors"]]
 
@@ -37,8 +38,22 @@ def building_from_dict(data: dict) -> Building:
     return Building(data["id"], data["name"], rooms, doors, badges)
 
 
+def _room_id(raw: str) -> str:
+    """Room ids (and "street") are case-insensitive, so store them lower-cased.
+
+    Badge ids are deliberately NOT normalised: they are case-sensitive (see README).
+    """
+    return raw.casefold()
+
+
 def _door(raw: dict) -> Door:
-    return Door(raw["id"], raw["from"], raw["to"], raw.get("two_way", True), _rule(raw["rule"], raw["id"]))
+    return Door(
+        raw["id"],
+        _room_id(raw["from"]),
+        _room_id(raw["to"]),
+        raw.get("two_way", True),
+        _rule(raw["rule"], raw["id"]),
+    )
 
 
 def _rule(raw: dict, door_id: str) -> Rule:

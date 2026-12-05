@@ -1,10 +1,11 @@
-from datetime import time
+from datetime import datetime, time
 
 import pytest
 
-from helpers import FIXTURES, door, minimal
+from helpers import FIXTURES, door, minimal, room
 from office_access.loader import LoadError, building_from_dict, load_building, load_buildings
 from office_access.model import Hours
+from office_access.resolver import public_rooms
 
 
 def test_loads_north_tower():
@@ -18,6 +19,20 @@ def test_badge_ids_are_case_sensitive():
     b = load_building(FIXTURES / "north-tower.json")
     assert b.badges["ACME-7F3A"].holder == "Jonas Berg"
     assert b.badges["ACME-7f3a"].holder == "Rhea Okafor"
+
+
+def test_room_ids_are_case_insensitive():
+    b = building_from_dict(minimal(
+        rooms=[room("Lobby"), room("studio")],
+        doors=[door("Street", "LOBBY"), door("lobby", "Studio")],
+    ))
+    assert set(b.rooms) == {"lobby", "studio"}
+    assert {(d.src, d.dst) for d in b.doors} == {("street", "lobby"), ("lobby", "studio")}
+
+
+def test_annex_lobby_connects_despite_case_mismatch():
+    b = load_building(FIXTURES / "annex.json")
+    assert set(public_rooms(b, datetime(2026, 3, 2, 10))) == {"lobby", "studio", "server-room"}
 
 
 def test_two_way_defaults_true():
