@@ -38,6 +38,23 @@ def test_public_reaches_rooms_behind_open_doors():
     assert {"courtyard", "bike-store"} <= set(public_rooms(north_tower(), WORK))
 
 
+def test_results_are_not_shared_between_buildings():
+    def one_room(building_id: str, room_id: str) -> Building:
+        return building_from_dict({
+            "id": building_id, "name": building_id,
+            "rooms": [room(room_id)], "doors": [door("street", room_id)], "badges": [],
+        })
+
+    assert set(public_rooms(one_room("first", "hall"), WORK)) == {"hall"}
+    assert set(public_rooms(one_room("second", "atrium"), WORK)) == {"atrium"}
+
+
+def test_callers_cannot_corrupt_later_results():
+    first = public_rooms(north_tower(), WORK)
+    first.clear()
+    assert public_rooms(north_tower(), WORK) != {}
+
+
 def test_staff_reach():
     assert set(reachable(north_tower(), badge("HID-1001"), WORK)) == {
         "courtyard", "bike-store", "lobby", "cafe", "office", "kitchen", "vault", "meeting-room",
