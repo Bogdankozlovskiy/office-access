@@ -23,6 +23,11 @@ def test_open_door_admits_expired_badge():
     assert allows(Rule("open"), EXPIRED, WORK) is True
 
 
+def test_open_door_does_not_depend_on_time():
+    for hour in (0, 3, 6, 12, 18, 22, 23):
+        assert allows(Rule("open"), None, datetime(2026, 3, 2, hour, 30)) is True
+
+
 def test_badge_door_matches_any_group():
     assert allows(Rule("badge", frozenset({"staff", "it"})), STAFF, WORK) is True
 

@@ -58,6 +58,99 @@ def test_room_ids_differing_only_in_case_are_duplicates():
         building_from_dict(minimal(rooms=[room("lobby"), room("Lobby")]))
 
 
+def test_open_door_with_hours_rejected():
+    """Open doors have no hours: silently dropping them would leave the door open all night."""
+    rule = {"type": "open", "hours": "08:00-18:00"}
+    with pytest.raises(LoadError, match="street-lobby.*hours"):
+        building_from_dict(minimal(doors=[door("street", "lobby", id="street-lobby", rule=rule)]))
+
+
+def test_open_door_with_groups_rejected():
+    rule = {"type": "open", "groups": ["staff"]}
+    with pytest.raises(LoadError, match="street-lobby.*groups"):
+        building_from_dict(minimal(doors=[door("street", "lobby", id="street-lobby", rule=rule)]))
+
+
+def test_badge_door_without_groups_rejected():
+    """A badge door with no groups opens for no badge at all: almost certainly a mistake."""
+    rule = {"type": "badge", "hours": "08:00-18:00"}
+    with pytest.raises(LoadError, match="lobby-x.*groups"):
+        building_from_dict(minimal(doors=[door("street", "lobby", id="lobby-x", rule=rule)]))
+
+
+def test_badge_door_with_empty_groups_rejected():
+    rule = {"type": "badge", "groups": []}
+    with pytest.raises(LoadError, match="lobby-x.*groups"):
+        building_from_dict(minimal(doors=[door("street", "lobby", id="lobby-x", rule=rule)]))
+
+
+def test_room_named_street_rejected():
+    """'street' is the public space outside; a room with that id would merge with it."""
+    with pytest.raises(LoadError, match="street"):
+        building_from_dict(minimal(rooms=[room("lobby"), room("street")]))
+
+
+def test_room_named_street_in_other_case_rejected():
+    with pytest.raises(LoadError, match="Street"):
+        building_from_dict(minimal(rooms=[room("lobby"), room("Street")]))
+
+
+def test_valid_until_with_offset_rejected():
+    """README: times are the building's local time without an offset (as --at already enforces).
+    An offset used to load and then crash the report comparing aware and naive datetimes."""
+    badge = {
+        "id": "HID-1",
+        "holder": "A",
+        "issuer": "hid",
+        "groups": ["staff"],
+        "valid_until": "2027-01-01T00:00:00+01:00",
+    }
+    with pytest.raises(LoadError, match="HID-1.*offset"):
+        building_from_dict(minimal(badges=[badge]))
+
+
+@pytest.mark.parametrize(
+    ("overrides", "message"),
+    [
+        ({"rooms": "lobby"}, "'rooms' must be a list"),
+        ({"rooms": None}, "'rooms' must be a list"),
+        ({"rooms": ["lobby"]}, "rooms\\[0\\] must be an object"),
+        ({"rooms": [{"id": 7, "name": "Lobby"}]}, "'id' must be a string"),
+        ({"doors": [door("street", "lobby", two_way="no")]}, "'two_way' must be true or false"),
+        ({"doors": [door("street", "lobby", rule="open")]}, "'rule' must be an object"),
+        (
+            {"doors": [door("street", "lobby", rule={"type": "badge", "groups": "staff"})]},
+            "'groups' must be a list of strings",
+        ),
+        (
+            {"badges": [{"id": "B", "holder": "A", "issuer": "hid", "groups": "staff"}]},
+            "'groups' must be a list of strings",
+        ),
+    ],
+)
+def test_wrong_shape_is_a_load_error(overrides, message):
+    """Wrong JSON types used to end in a TypeError traceback (or, for "groups": "staff",
+    silently become the groups {'s', 't', 'a', 'f'})."""
+    with pytest.raises(LoadError, match=message):
+        building_from_dict(minimal(**overrides))
+
+
+def test_missing_field_is_a_load_error():
+    data = minimal()
+    del data["rooms"]
+    with pytest.raises(LoadError, match="missing field 'rooms'"):
+        building_from_dict(data)
+
+
+def test_bad_time_formats_are_load_errors():
+    rule = {"type": "badge", "groups": ["staff"], "hours": "8-18"}
+    with pytest.raises(LoadError, match="lobby-x.*hours"):
+        building_from_dict(minimal(doors=[door("street", "lobby", id="lobby-x", rule=rule)]))
+    badge = {"id": "B", "holder": "A", "issuer": "hid", "groups": ["s"], "valid_until": "soon"}
+    with pytest.raises(LoadError, match="'B'.*valid_until"):
+        building_from_dict(minimal(badges=[badge]))
+
+
 def test_two_way_defaults_true():
     assert building_from_dict(minimal()).doors[0].two_way is True
 
@@ -78,6 +171,20 @@ def test_duplicate_building_ids_rejected(tmp_path):
     for name in ("one.json", "two.json"):
         (tmp_path / name).write_text(json.dumps(minimal(id="same")), encoding="utf-8")
     with pytest.raises(LoadError, match="same"):
+        load_buildings(tmp_path)
+
+
+def test_load_errors_name_the_file(tmp_path):
+    (tmp_path / "good.json").write_text(json.dumps(minimal(id="good")), encoding="utf-8")
+    bad = minimal(id="bad", doors=[door("street", "lobyb")])
+    (tmp_path / "bad.json").write_text(json.dumps(bad), encoding="utf-8")
+    with pytest.raises(LoadError, match="bad.json: door .* unknown room 'lobyb'"):
+        load_buildings(tmp_path)
+
+
+def test_invalid_json_is_a_load_error_naming_the_file(tmp_path):
+    (tmp_path / "broken.json").write_text("{not json", encoding="utf-8")
+    with pytest.raises(LoadError, match="broken.json: invalid JSON"):
         load_buildings(tmp_path)
 
 

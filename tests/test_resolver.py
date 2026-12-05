@@ -38,6 +38,14 @@ def test_public_reaches_rooms_behind_open_doors():
     assert set(public_rooms(north_tower(), WORK)) == {"courtyard", "bike-store"}
 
 
+def test_public_report_is_the_same_at_any_time():
+    """Only open doors matter without a badge, and open doors have no hours."""
+    b = north_tower()
+    expected = public_rooms(b, WORK)
+    for hour in (0, 3, 6, 18, 22, 23):
+        assert public_rooms(b, datetime(2026, 3, 2, hour, 30)) == expected
+
+
 def test_one_way_door_cannot_be_entered_backwards():
     b = building_from_dict(
         {
