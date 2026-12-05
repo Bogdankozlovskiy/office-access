@@ -36,15 +36,28 @@ def main(argv: list[str] | None = None) -> int:
     for building in buildings:
         badge = building.badges.get(args.badge) if args.badge is not None else None
         if args.badge is not None and badge is None:
-            sections.append(f"{_header(building, None, at, args.badge)}\n  badge not issued here\n")
+            # A badge from another building opens no badge doors here, but its holder can
+            # still go wherever someone without a badge can.
+            paths = reachable(building, None, at)
+            note = "badge not issued here; public access only"
+            sections.append(render_report(building, paths, None, at, args.badge, note))
             continue
         sections.append(render_report(building, reachable(building, badge, at), badge, at))
     print("\n".join(sections), end="")
     return 0
 
 
-def render_report(building: Building, paths: Paths, badge: Badge | None, at: datetime) -> str:
-    lines = [_header(building, badge, at)]
+def render_report(
+    building: Building,
+    paths: Paths,
+    badge: Badge | None,
+    at: datetime,
+    badge_id: str | None = None,
+    note: str | None = None,
+) -> str:
+    lines = [_header(building, badge, at, badge_id)]
+    if note:
+        lines.append(f"  {note}")
     if not paths:
         lines.append("  nothing reachable")
     width = max((len(room_id) for room_id in paths), default=0)
