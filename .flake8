@@ -1,0 +1,5 @@
+[flake8]
+max-line-length = 100
+# E203: whitespace before ':' conflicts with ruff format's slice style
+extend-ignore = E203
+exclude = .git,.venv,__pycache__,build,dist

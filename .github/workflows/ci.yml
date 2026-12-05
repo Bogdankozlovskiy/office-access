@@ -1,0 +1,66 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    name: Lint, types, security
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+      # Tools run through uvx at pinned versions, so they don't touch uv.lock.
+      - name: ruff check
+        run: uvx ruff@0.16.9 check src tests
+      - name: ruff format
+        run: uvx ruff@0.16.9 format --check src tests
+      - name: flake8
+        run: uvx flake8@7.4.1 src tests
+      - name: mypy (strict, src/)
+        run: uvx mypy@2.3.1
+      - name: bandit
+        run: uvx bandit -r src
+
+  secrets:
+    name: Secret scan (gitleaks)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  test:
+    name: Tests (${{ matrix.os }}, Python ${{ matrix.python }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        python: ["3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Install
+        run: uv sync --locked
+      - name: pytest
+        run: uv run pytest -ra
+      - name: Smoke-test the README commands
+        run: |
+          uv run office-access report fixtures --at 2026-03-02T10:00
+          uv run office-access report fixtures --at 2026-03-02T10:00 --badge HID-1001

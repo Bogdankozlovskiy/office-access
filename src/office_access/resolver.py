@@ -7,18 +7,13 @@ from office_access.rules import allows
 
 Paths = dict[str, list[str]]
 
-_cache: dict[tuple[str | None, datetime], Paths] = {}
-
 
 def public_rooms(building: Building, at: datetime) -> Paths:
     return reachable(building, None, at)
 
 
 def reachable(building: Building, badge: Badge | None, at: datetime) -> Paths:
-    key = (badge.id if badge else None, at)
-    if key not in _cache:
-        _cache[key] = _walk(building, badge, at)
-    return _cache[key]
+    return _walk(building, badge, at)
 
 
 def _walk(building: Building, badge: Badge | None, at: datetime) -> Paths:
@@ -28,6 +23,8 @@ def _walk(building: Building, badge: Badge | None, at: datetime) -> Paths:
     while queue:
         node = queue.popleft()
         for door in adjacency.get(node, []):
+            if not door.two_way and door.src != node:
+                continue  # one-way doors only open from their "from" side
             other = _far_side(door, node)
             if other in paths or not allows(door.rule, badge, at):
                 continue
